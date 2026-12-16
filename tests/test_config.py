@@ -36,3 +36,12 @@ class ConfigTests(unittest.TestCase):
     def test_local_file(self):
         config = load_config('config.yaml')
         self.assertTrue(Path(config.repository).is_file())
+
+    def test_missing_repository(self):
+        from tempfile import TemporaryDirectory
+        import yaml
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'config.yaml'
+            path.write_text(yaml.safe_dump(self.data), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'file not found'):
+                load_config(path)

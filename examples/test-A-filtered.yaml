@@ -1,0 +1,6 @@
+package: A
+repository: graph.yaml
+test_mode: true
+version: '1.0'
+ascii_tree: true
+filter: 'D'

@@ -48,3 +48,13 @@ class ApkTests(unittest.TestCase):
     def test_empty(self):
         with self.assertRaises(ValueError):
             parse_index('')
+
+    def test_signed_style_archive(self):
+        output = BytesIO()
+        with tarfile.open(fileobj=output, mode='w:gz') as archive:
+            signature = b'signature fixture'
+            member = tarfile.TarInfo('.SIGN.RSA.test')
+            member.size = len(signature)
+            archive.addfile(member, BytesIO(signature))
+        raw = output.getvalue() + archive_bytes()
+        self.assertEqual(unpack_index(raw), INDEX)

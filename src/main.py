@@ -11,13 +11,15 @@ from .config import load_config
 from .apk import fetch_index, parse_index, select_package
 from .graph import bfs, reverse_bfs
 from .repository import ApkRepository, test_repository
+from .render import ascii_tree, mermaid
 
 
 def arguments(argv):
     """Select configuration, stage and optional offline metadata snapshot."""
     parser = argparse.ArgumentParser(description='APK dependency visualizer')
     parser.add_argument('config', nargs='?', default='config.yaml')
-    parser.add_argument('--stage', choices=('1', '2', '3', '4'), default='4')
+    parser.add_argument('--stage', choices=('1', '2', '3', '4', '5'),
+                        default='5')
     parser.add_argument('--offline-index', type=Path)
     return parser.parse_args(argv)
 
@@ -53,6 +55,12 @@ def execute(config, args):
         print('Reverse dependencies:', ', '.join(graph.order[1:]) or '-')
         return
     graph = bfs(root, neighbors, config.filter)
+    if args.stage == '5':
+        print(mermaid(graph))
+        if config.ascii_tree:
+            print('\nASCII tree:')
+            print(ascii_tree(graph))
+        return
     print('BFS:', ' -> '.join(graph.order))
     for node, children in graph.edges.items():
         print(f'{node}:', ', '.join(children) or '-')
