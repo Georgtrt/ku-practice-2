@@ -9,7 +9,7 @@ import yaml
 
 from .config import load_config
 from .apk import fetch_index, parse_index, select_package
-from .graph import bfs
+from .graph import bfs, reverse_bfs
 from .repository import ApkRepository, test_repository
 
 
@@ -17,7 +17,7 @@ def arguments(argv):
     """Select configuration, stage and optional offline metadata snapshot."""
     parser = argparse.ArgumentParser(description='APK dependency visualizer')
     parser.add_argument('config', nargs='?', default='config.yaml')
-    parser.add_argument('--stage', choices=('1', '2', '3'), default='3')
+    parser.add_argument('--stage', choices=('1', '2', '3', '4'), default='4')
     parser.add_argument('--offline-index', type=Path)
     return parser.parse_args(argv)
 
@@ -44,9 +44,13 @@ def execute(config, args):
         for key, value in asdict(config).items():
             print(f'{key}: {value}')
         return
-    root, neighbors, _, direct = load_repository(config, args.offline_index)
+    root, neighbors, nodes, direct = load_repository(config, args.offline_index)
     if args.stage == '2':
         print('Direct dependencies:', *direct)
+        return
+    if args.stage == '4':
+        graph = reverse_bfs(root, nodes, neighbors, config.filter)
+        print('Reverse dependencies:', ', '.join(graph.order[1:]) or '-')
         return
     graph = bfs(root, neighbors, config.filter)
     print('BFS:', ' -> '.join(graph.order))

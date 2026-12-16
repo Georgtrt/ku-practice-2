@@ -42,3 +42,25 @@ def bfs(root, neighbors, blocked=''):
     graph = Graph()
     visit_level([root], neighbors, blocked, {root}, graph)
     return graph
+
+
+def reverse_graph(nodes, neighbors, blocked=''):
+    """Invert all repository edges, omitting filtered package names."""
+    result = {}
+    for node in nodes:
+        if blocked and blocked in name_of(node):
+            continue
+        result.setdefault(node, [])
+        for child in neighbors(node):
+            if blocked and blocked in name_of(child):
+                continue
+            parents = result.setdefault(child, [])
+            if node not in parents:
+                parents.append(node)
+    return result
+
+
+def reverse_bfs(root, nodes, neighbors, blocked=''):
+    """Reuse recursive BFS on the inverted graph."""
+    reverse = reverse_graph(nodes, neighbors, blocked)
+    return bfs(root, lambda node: reverse.get(node, ()), blocked)
